@@ -1,5 +1,7 @@
 # Deploy
 
+Para publicar numa máquina da rede da Intelicity (a base de origem só é alcançável pela VPN), siga [deploy-intelicity.md](deploy-intelicity.md).
+
 `intelicity.yaml` é a fonte central das unidades executáveis, comandos e estratégias de deploy deste serviço. API, worker, job e Lambda são processos independentes mesmo quando compartilham o mesmo domínio e a mesma imagem.
 
 
