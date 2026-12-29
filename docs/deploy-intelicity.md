@@ -70,8 +70,8 @@ fora de `DEV` e a base de origem continua fechada. O que fica exposto é só a A
 | **Nome e TLS** | Um nome, por exemplo `api-pavimento.<ambiente>.inteli.city`, com certificado no nginx da VM ou no balanceador da borda. |
 | **Entrada para a Lens** | Conforme a tabela da seção 1. |
 
-O repositório da API hoje está em `github.com/tiagobega/curitiba-ilum-api`, na conta pessoal. Os runners e os
-Environments da Intelicity ficam na organização `inteli-city`: transfira o repositório para lá antes de configurar.
+O repositório já está na organização: `github.com/inteli-city/curitiba-ilum-api`. Os runners e os Environments
+se configuram nele, ou na organização.
 
 ## 3. Bancos
 
@@ -443,8 +443,6 @@ server {
   republique.
 - **Backup da base própria.** Ela pode ser refeita a partir da origem, então o backup só serve para não repetir a
   carga completa.
-- **A conta do repositório.** Os runners e os Environments da Intelicity exigem o repositório na organização
-  `inteli-city` (seção 2).
 
 ## 12. O que foi testado
 
