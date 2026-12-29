@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1810 840" width="1810" height="840" role="img" aria-labelledby="t d">
+  <title id="t">Publicação dentro da Intelicity</title>
+  <desc id="d">Fora da rede ficam a InteliLens, que chama a API por HTTPS com Basic, e o GitHub Actions, de onde o runner busca o job. Dentro da rede da Intelicity, acessada pela VPN, a VM do ambiente roda nginx, api, job e o runner self-hosted. A api lê a base própria, o job grava o resumo nela, e só o job e o POST /refresh leem a base de origem de Curitiba, com SELECT.</desc>
+  <defs>
+    <marker id="seta" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse">
+      <path d="M1 1 L11 6 L1 11" fill="none" stroke="#58185F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="seta-clara" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse">
+      <path d="M1 1 L11 6 L1 11" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <style>
+    text{font-family:Montserrat,Arial,sans-serif}
+    .titulo{font-size:40px;font-weight:700;fill:#1C1A1D;letter-spacing:-.02em}
+    .sub{font-size:20px;fill:#5E5860}
+    .coluna{font-size:19px;font-weight:700;fill:#58185F}
+    .nome{font-size:21px;font-weight:600;fill:#1C1A1D}
+    .desc{font-size:15.5px;fill:#5E5860}
+    .nome-claro{font-size:20px;font-weight:600;fill:#FFFFFF}
+    .desc-claro{font-size:15px;fill:#E9D9EC}
+    .rotulo{font-size:14px;font-weight:600;fill:#58185F}
+    .caixa{fill:#FFFFFF;stroke:#E3D3E6;stroke-width:2}
+    .interna{fill:#6E3573;stroke:#8C5A92;stroke-width:1.5}
+    .linha{fill:none;stroke:#58185F;stroke-width:2}
+  </style>
+
+  <rect width="1810" height="840" fill="#F6F4F7"/>
+
+  <text class="titulo" x="60" y="86">Publicação dentro da Intelicity</text>
+  <text class="sub" x="60" y="124">A VM fica na rede da VPN: alcança as duas bases e recebe a InteliLens pelo nginx.</text>
+
+  <!-- fora da rede -->
+  <text class="coluna" x="60" y="228">Fora da rede</text>
+
+  <rect class="caixa" x="60" y="252" width="360" height="138" rx="12"/>
+  <text class="nome" x="88" y="294">InteliLens</text>
+  <text class="desc" x="88" y="326">O servidor da Lens chama a API</text>
+  <text class="desc" x="88" y="350">pelo conector, com HTTPS e Basic.</text>
+  <text class="desc" x="88" y="374">O botão "Atualizar dados" usa o refresh.</text>
+
+  <rect class="caixa" x="60" y="584" width="360" height="138" rx="12"/>
+  <text class="nome" x="88" y="626">GitHub Actions</text>
+  <text class="desc" x="88" y="658">Workflow deploy-intelicity: roda o</text>
+  <text class="desc" x="88" y="682">quality e entrega o deploy ao runner</text>
+  <text class="desc" x="88" y="706">do ambiente escolhido.</text>
+
+  <!-- InteliLens para nginx -->
+  <line class="linha" x1="422" y1="356" x2="602" y2="356" marker-end="url(#seta)"/>
+  <text class="rotulo" x="432" y="344">HTTPS + Basic</text>
+
+  <!-- runner busca o job no GitHub -->
+  <line class="linha" x1="602" y1="690" x2="422" y2="690" marker-end="url(#seta)"/>
+  <text class="rotulo" x="436" y="678">busca o job</text>
+  <text class="rotulo" x="436" y="712">(só saída)</text>
+
+  <g transform="translate(90 0)">
+  <!-- rede da Intelicity -->
+  <rect x="455" y="188" width="1230" height="616" rx="20" fill="none" stroke="#8C5A92" stroke-width="2" stroke-dasharray="9 7"/>
+  <text class="coluna" x="485" y="228">Rede da Intelicity · acesso pela VPN</text>
+
+  <!-- VM -->
+  <rect x="485" y="252" width="560" height="526" rx="14" fill="#58185F"/>
+  <text class="nome-claro" x="515" y="292">VM do ambiente · dev, homolog ou prod</text>
+
+  <rect class="interna" x="515" y="312" width="500" height="88" rx="10"/>
+  <text class="nome-claro" x="540" y="348">nginx</text>
+  <text class="desc-claro" x="540" y="376">:443 com TLS · repassa para a API</text>
+
+  <rect class="interna" x="515" y="428" width="500" height="88" rx="10"/>
+  <text class="nome-claro" x="540" y="464">api</text>
+  <text class="desc-claro" x="540" y="492">:3000 só no loopback · Docker Compose</text>
+
+  <rect class="interna" x="515" y="544" width="500" height="88" rx="10"/>
+  <text class="nome-claro" x="540" y="580">job</text>
+  <text class="desc-claro" x="540" y="608">primeira carga e recarga de meses</text>
+
+  <rect class="interna" x="515" y="660" width="500" height="96" rx="10"/>
+  <text class="nome-claro" x="540" y="696">runner self-hosted</text>
+  <text class="desc-claro" x="540" y="722">label back-&lt;ambiente&gt; · sincroniza o código,</text>
+  <text class="desc-claro" x="540" y="744">gera o .env, constrói, migra e sobe</text>
+
+  <!-- nginx para api -->
+  <line x1="765" y1="401" x2="765" y2="426" stroke="#FFFFFF" stroke-width="2" marker-end="url(#seta-clara)"/>
+
+  <!-- bancos -->
+  <text class="coluna" x="1205" y="292">Bancos</text>
+
+  <rect x="1205" y="312" width="450" height="176" rx="12" fill="#F3E9F5" stroke="#58185F" stroke-width="2"/>
+  <text class="nome" x="1233" y="354">Base própria</text>
+  <text class="desc" x="1233" y="386">Postgres com escrita, só da API.</text>
+  <text class="desc" x="1233" y="410">Guarda o resumo mensal que as dez</text>
+  <text class="desc" x="1233" y="434">rotas GET leem. Pode ser refeita</text>
+  <text class="desc" x="1233" y="458">a partir da origem.</text>
+
+  <rect class="caixa" x="1205" y="560" width="450" height="176" rx="12"/>
+  <text class="nome" x="1233" y="602">Base de origem de Curitiba</text>
+  <text class="desc" x="1233" y="634">Postgres de outro time, na VPN.</text>
+  <text class="desc" x="1233" y="658">Usuário só com SELECT e sessão</text>
+  <text class="desc" x="1233" y="682">em modo leitura. Só o job e o</text>
+  <text class="desc" x="1233" y="706">POST /refresh a leem.</text>
+
+  <!-- api lê a base própria -->
+  <line class="linha" x1="1017" y1="440" x2="1202" y2="440" marker-end="url(#seta)"/>
+  <text class="rotulo" x="1090" y="430">lê</text>
+
+  <!-- job grava o resumo na base própria -->
+  <path class="linha" d="M1017 568 H1150 V480 H1202" marker-end="url(#seta)"/>
+  <text class="rotulo" x="1060" y="558">grava</text>
+
+  <!-- job lê a origem -->
+  <line class="linha" x1="1017" y1="612" x2="1202" y2="612" marker-end="url(#seta)"/>
+  <text class="rotulo" x="1060" y="602">só SELECT</text>
+  </g>
+</svg>

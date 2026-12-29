@@ -24,22 +24,7 @@ A saída é a mesma do `obras-backend`, documentada em `obras-backend/docs/13-de
 
 ## 1. Desenho
 
-```
-                  rede da Intelicity (VPN)
- ┌──────────────────────────────────────────────────────────────┐
- │  VM do ambiente (dev / homolog / prod)                        │
- │   ├─ runner self-hosted  label back-<ambiente>                 │
- │   ├─ nginx (TLS)  :443 ──► api :3000 (127.0.0.1)              │
- │   ├─ api   (docker compose, imagem construída na VM)          │
- │   └─ job   (docker compose run, carga e recarga)              │
- │          │ escrita                    │ só SELECT             │
- │          ▼                            ▼                       │
- │   base própria (Postgres)      base de origem de Curitiba     │
- └──────────────────────────────────────────────────────────────┘
-          ▲
-          │ HTTPS + Basic (o servidor da Lens chama a API)
-     InteliLens
-```
+![Publicação dentro da Intelicity: fora da rede, a InteliLens chama a API por HTTPS com Basic e o runner busca o job no GitHub Actions; dentro da rede, a VM roda nginx, api, job e o runner; a api lê a base própria, o job grava nela, e só o job e o POST /refresh leem a base de origem, com SELECT](imagens/deploy-intelicity.svg)
 
 **A API precisa de duas rotas de rede:**
 - **de saída**, da VM até a base de origem e a base própria: a VPN resolve;
@@ -98,32 +83,47 @@ três, com valores diferentes. Use secret para o que é sigiloso: secret aparece
 
 Em `prod`, ligue *required reviewers* e restrinja *deployment branches* à branch de produção.
 
-**Secrets:**
+Cada secret e cada variable vira a variável de mesmo nome no `.env` da VM. Valor vazio não entra no `.env`.
 
-| Secret | Vira | Observação |
+**1. Obrigatórias pela API.** Vêm da backend-factory (autenticação Basic e Postgres). Sem qualquer uma, a API não
+sobe.
+
+| Nome | Tipo | Valor |
 | --- | --- | --- |
-| `DATABASE_URL` | `DATABASE_URL` | base própria, com escrita |
-| `SOURCE_DATABASE_URL` | `SOURCE_DATABASE_URL` | origem, com `?options=-c%20default_transaction_read_only%3Don` |
-| `BASIC_AUTH_USERNAME` | `BASIC_AUTH_USERNAME` | usuário que a Lens guarda no conector |
-| `BASIC_AUTH_PASSWORD` | `BASIC_AUTH_PASSWORD` | ≥ 32 caracteres, ex.: `openssl rand -base64 36`; o valor de exemplo é recusado fora de `DEV` |
-| `DOCS_PASSWORD_SHA256` | `DOCS_PASSWORD_SHA256` | SHA-256 em hex da senha do `/docs` (`printf %s 'senha' \| sha256sum`) |
+| `BASIC_AUTH_USERNAME` | secret | usuário que a Lens guarda no conector |
+| `BASIC_AUTH_PASSWORD` | secret | ≥ 32 caracteres, ex.: `openssl rand -base64 36`; o valor de exemplo é recusado fora de `DEV` |
+| `DATABASE_URL` | secret | base própria, com escrita. A API recusa uma URL em modo somente leitura |
 
-**Variables:**
+**2. Necessárias para o painel.** A API sobe sem elas, mas o painel não funciona em produção.
 
-| Variable | Vira | Valor sugerido |
+| Nome | Tipo | Valor | Sem ela |
+| --- | --- | --- | --- |
+| `SOURCE_DATABASE_URL` | secret | origem, com `?options=-c%20default_transaction_read_only%3Don` | o job não tem de onde ler e o `POST /refresh` responde 503 |
+| `STAGE` | variable | `DEV`, `HOMOLOG` ou `PROD` | fica `DEV`: a senha de exemplo é aceita e o `/docs` fica aberto |
+| `OPENAPI_SERVER_URL` | variable | URL pública **base** da API, sem caminho, ex.: `https://api-pavimento.homolog.inteli.city`. Não é a URL do spec: ele fica em `<base>/docs/json`, atrás do login do `/docs` fora de `DEV` | o OpenAPI sai sem `servers`, e a URL base do conector da Lens tem de ser preenchida à mão |
+
+**3. Recomendadas.** Opcionais, mas mudam o comportamento atrás do nginx.
+
+| Nome | Tipo | Valor | Sem ela |
+| --- | --- | --- | --- |
+| `TRUST_PROXY` | variable | rede do bridge do Docker, por onde o nginx do host chega: `172.16.0.0/12` | todos os clientes dividem o mesmo limite de requisições, o do IP do nginx |
+| `DOCS_USER` | variable | usuário do `/docs` | o `/docs` responde 403 fora de `DEV` |
+| `DOCS_PASSWORD_SHA256` | secret | SHA-256 em hex da senha do `/docs` (`printf %s 'senha' \| sha256sum`) | idem. `DOCS_USER` e esta vão juntas: só uma das duas impede a API de subir |
+
+**4. Com padrão.** Só defina para mudar o padrão.
+
+| Nome | Tipo | Padrão |
 | --- | --- | --- |
-| `STAGE` | `STAGE` | `DEV`, `HOMOLOG` ou `PROD`. Fora de `DEV`, a API recusa senha de exemplo e fecha o `/docs` sem login |
-| `OPENAPI_SERVER_URL` | `OPENAPI_SERVER_URL` | URL pública da API, ex.: `https://api-pavimento.homolog.inteli.city`. A Lens tira dali a URL base do conector |
-| `TRUST_PROXY` | `TRUST_PROXY` | rede do bridge do Docker, por onde o nginx do host chega: `172.16.0.0/12` |
-| `DOCS_USER` | `DOCS_USER` | usuário do `/docs`; vai junto com `DOCS_PASSWORD_SHA256` |
-| `PAVEMENT_IBGE_CODE` | `PAVEMENT_IBGE_CODE` | `4106902` |
-| `LOG_LEVEL` | `LOG_LEVEL` | `info` |
-| `RATE_LIMIT_MAX` | `RATE_LIMIT_MAX` | `100` (por IP, por minuto). A Lens chama a API sempre do mesmo IP: aumente se o painel tiver muitos usuários |
-| `DATABASE_POOL_MAX` | `DATABASE_POOL_MAX` | `10` |
-| `DEPLOY_PATH` | — | pasta do deploy na VM, ex.: `/opt/homolog/curitiba-ilum-api` |
+| `PAVEMENT_IBGE_CODE` | variable | `4106902` (Curitiba) |
+| `LOG_LEVEL` | variable | `info` |
+| `RATE_LIMIT_MAX` | variable | `100` por IP, por minuto. A Lens chama a API sempre do mesmo IP: aumente se o painel tiver muitos usuários |
+| `DATABASE_POOL_MAX` | variable | `10` |
 
-As outras variáveis da API ficam no padrão. A lista completa está em `.env.example` e em
+As demais variáveis da API também têm padrão. A lista completa está em `.env.example` e em
 `src/infrastructure/config/environment.ts`.
+
+**Só do workflow.** `DEPLOY_PATH` (variable) é a pasta do deploy na VM, ex.: `/opt/homolog/curitiba-ilum-api`. A API
+não a lê.
 
 ## 5. Arquivos a acrescentar ao repositório
 

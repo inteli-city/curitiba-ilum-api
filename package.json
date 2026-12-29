@@ -25,6 +25,7 @@
     "skills:check": "node tools/sync-skills.mjs --check",
     "skills:sync": "node tools/sync-skills.mjs",
     "docs:check": "node tools/check-docs.mjs",
+    "docs:html": "node tools/docs-html.mjs",
     "openapi:generate": "tsx tools/generate-openapi.ts",
     "scaffold": "node tools/scaffold.mjs",
     "db:migrate": "node tools/migrate.mjs",
@@ -68,6 +69,8 @@
     "typescript": "5.9.3",
     "typescript-eslint": "^8.77.0",
     "vitest": "4.1.12",
-    "@types/pg": "^8.15.5"
+    "@types/pg": "^8.15.5",
+    "micromark": "^4.0.3",
+    "micromark-extension-gfm": "^3.0.0"
   }
 }
