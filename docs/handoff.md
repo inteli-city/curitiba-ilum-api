@@ -6,7 +6,7 @@ montar os widgets e criar o botão de atualizar.
 
 | Item | Valor |
 | --- | --- |
-| Branch | `feat/pavement-resumo-mensal`, criada de `feat/pavement-fase-1` (a branch padrão) |
+| Branch | `main`, que reúne todo o trabalho (a `feat/pavement-fase-1` ainda é a branch padrão no GitHub, até a troca) |
 | Pull request | nenhuma aberta para esta branch |
 | Verificação | `pnpm quality`: 242 testes. Integração com Postgres: 39 testes. Rodados em Node 22; o projeto pede o 24 |
 | Diagramas | [Figma](https://www.figma.com/design/krpuhr4N8LtjSApnbKd3J3) |
@@ -30,8 +30,9 @@ montar os widgets e criar o botão de atualizar.
 
 ## Para colocar no ar
 
-1. **Revisar e integrar a branch.** O repositório não tem `main`, e o deploy só dispara sozinho nela. É preciso criá-la
-   ou disparar o workflow à mão.
+1. **Configurar o deploy.** O código está na `main`. Dentro da rede da Intelicity, siga o
+   [deploy-intelicity.md](deploy-intelicity.md). O `deploy-container.yml` dispara a cada push na `main`, mas falha
+   até existir o Environment `homolog` com as variables da AWS.
 2. **Criar o banco próprio** e um usuário com escrita nele.
 3. **Conseguir um usuário só com `SELECT` na origem.**
 4. **Configurar as variáveis.** `DATABASE_URL` mudou de significado: agora é a base própria. A origem vai em

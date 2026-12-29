@@ -7,7 +7,7 @@ Este documento tem duas partes:
 
 | Referência | Valor |
 | --- | --- |
-| API | `curitiba-ilum-api`, branch `feat/pavement-resumo-mensal`, criada a partir de `feat/pavement-fase-1` (`d58219a`) |
+| API | `curitiba-ilum-api`, branch `main` |
 | Factory | tag `v0.8.0` (a `main` da factory já passou da `v0.12.0`) |
 | Banco | *Dicionário de dados: Qualidade do pavimento (Power BI)*, 11/12/2026 |
 | Objetivo | protótipo `Painel_Pavimento_V2.html` (dados simulados) |
@@ -497,8 +497,9 @@ Em ordem de importância.
 1. **Levar para a factory a correção da conexão ociosa.** O processo caía quando o banco cortava uma conexão parada.
    Foi corrigido aqui, em `src/infrastructure/persistence/postgres/connection.ts`. Os outros backends têm o
    mesmo problema, e um update do template pode desfazer a correção.
-2. **O repositório não tem `main`.** A branch padrão é `feat/pavement-fase-1`, mas `deploy-container.yml` e o
-   `push` do `quality.yml` só disparam na `main`. Hoje o deploy não roda sozinho, e a qualidade só roda em PR.
+2. **Trocar a branch padrão para a `main`.** O trabalho está na `main`, mas o GitHub ainda tem a
+   `feat/pavement-fase-1` como padrão. A troca exige administração no repositório. O `deploy-container.yml` dispara
+   na `main` e falha até existir o Environment `homolog` com as variables da AWS.
 3. **Confirmar que `data_filtro` é sempre dia 1º.** A atualização só carrega as linhas do dia 1º. Um mês com outra data não
    é carregado, não aparece em `/months` e sai em `empty_months` a cada atualização.
 4. **Medir a atualização e as rotas de linhas na base real.** Os tempos deste documento são de uma base sintética.

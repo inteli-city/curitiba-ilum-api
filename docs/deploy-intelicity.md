@@ -1,6 +1,6 @@
 # Publicar a API de pavimento dentro da Intelicity
 
-Este guia publica a API (`feat/pavement-resumo-mensal`) numa máquina da rede da Intelicity, em vez do Railway.
+Este guia publica a API (branch `main`) numa máquina da rede da Intelicity, em vez do Railway.
 
 ## Por que não o Railway
 
